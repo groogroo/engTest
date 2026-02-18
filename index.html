@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영어 암기 앱</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 메인 화면 -->
+    <div id="main-screen" class="screen active">
+        <div class="container">
+            <h1>영어 암기 앱</h1>
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <div class="stat-label">총 단어 수</div>
+                    <div class="stat-value" id="stat-total-words">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">총 시험 횟수</div>
+                    <div class="stat-value" id="stat-total-tests">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">평균 정답률</div>
+                    <div class="stat-value" id="stat-avg-accuracy">-</div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="startTest()">시험 시작</button>
+                <button class="btn btn-secondary" onclick="showScreen('word-management-screen')">단어 관리</button>
+                <button class="btn btn-tertiary" onclick="showScreen('history-screen')">시험 기록 조회</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 시험 화면 -->
+    <div id="test-screen" class="screen">
+        <div class="container">
+            <div class="test-header">
+                <button class="btn-back" onclick="showScreen('main-screen')">← 돌아가기</button>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="question-counter">
+                    <span id="current-question">1</span> / <span id="total-questions">10</span>
+                </div>
+            </div>
+            
+            <div class="test-content">
+                <div class="word-card" id="word-card">
+                    <div class="word-display" id="word-display"></div>
+                    <div class="meaning-display" id="meaning-display" style="display: none;"></div>
+                </div>
+                
+                <div class="test-buttons">
+                    <button class="btn btn-info" id="show-meaning-btn" onclick="showMeaning()">뜻 보기</button>
+                    <div class="answer-buttons" id="answer-buttons" style="display: none;">
+                        <button class="btn btn-success" onclick="answerQuestion(true)">맞다</button>
+                        <button class="btn btn-danger" onclick="answerQuestion(false)">틀렸다</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 시험 결과 화면 -->
+    <div id="result-screen" class="screen">
+        <div class="container">
+            <h2>시험 결과</h2>
+            <div class="result-summary">
+                <div class="score-display">
+                    <span class="score-number" id="score-number">0</span>
+                    <span class="score-total">/ 10</span>
+                </div>
+                <div class="score-percentage" id="score-percentage">0%</div>
+            </div>
+            
+            <div class="result-table-container">
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>번호</th>
+                            <th>단어</th>
+                            <th>뜻</th>
+                            <th>결과</th>
+                        </tr>
+                    </thead>
+                    <tbody id="result-table-body">
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="result-buttons">
+                <button class="btn btn-primary" onclick="startNewTest()">다시 시험하기</button>
+                <button class="btn btn-secondary" onclick="showScreen('main-screen')">메인으로</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 단어 관리 화면 -->
+    <div id="word-management-screen" class="screen">
+        <div class="container">
+            <div class="screen-header">
+                <h2>단어 관리</h2>
+                <button class="btn-back" onclick="showScreen('main-screen')">← 돌아가기</button>
+            </div>
+            
+            <div class="add-word-section">
+                <h3>단어 추가</h3>
+                <div class="input-group">
+                    <input type="text" id="new-word" placeholder="영어 단어" class="input-field">
+                    <input type="text" id="new-meaning" placeholder="한국어 뜻" class="input-field">
+                    <button class="btn btn-primary" onclick="addWord()">단어 추가</button>
+                </div>
+            </div>
+            
+            <div class="word-list-section">
+                <h3>단어 목록</h3>
+                <div class="word-list-options">
+                    <button type="button" class="btn-sort active" id="sort-registered" onclick="setWordListSortMode('registeredAt'); loadWordList();">등록일순↓</button>
+                    <button type="button" class="btn-sort" id="sort-accuracy" onclick="setWordListSortMode('accuracy'); loadWordList();">정답률순↑</button>
+                    <button type="button" class="btn-sort" id="sort-english" onclick="setWordListSortMode('english'); loadWordList();">영어단어순↑</button>
+                </div>
+                <div class="word-list" id="word-list">
+                    <!-- 단어 목록이 여기에 동적으로 추가됩니다 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 시험 기록 조회 화면 -->
+    <div id="history-screen" class="screen">
+        <div class="container">
+            <div class="screen-header">
+                <h2>시험 기록 조회</h2>
+                <button class="btn-back" onclick="showScreen('main-screen')">← 돌아가기</button>
+            </div>
+            
+            <div class="history-list" id="history-list">
+                <!-- 시험 기록이 여기에 동적으로 추가됩니다 -->
+            </div>
+            
+            <div id="no-history-message" class="no-history-message" style="display: none;">
+                아직 시험 기록이 없습니다.
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
